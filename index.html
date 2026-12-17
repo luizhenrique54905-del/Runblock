@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corre Bloco</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+        body { background: #1a1a2e; color: white; min-height: 100vh; padding: 20px; }
+        .container { max-width: 500px; margin: 0 auto; }
+        h1 { text-align: center; color: #f1c40f; margin-bottom: 30px; }
+        .painel-codigo { background: #22243b; padding: 20px; border-radius: 12px; margin-bottom: 20px; }
+        input { width: 100%; padding: 12px; border-radius: 8px; border: none; margin: 10px 0; font-size: 16px; }
+        button { padding: 12px 25px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .btn-verde { background: #2ecc71; color: white; }
+        .btn-amarelo { background: #f1c40f; color: #000; }
+        .btn-vermelho { background: #e74c3c; color: white; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🏃 CORRE BLOCO</h1>
+
+    <!-- 🎁 TELA DE RESGATE DE CÓDIGOS DE SKINS -->
+    <div class="painel-codigo">
+        <h2>🎁 Resgatar Código de Skin</h2>
+        <input type="text" id="codigoInput" placeholder="Digite seu código aqui...">
+        <button class="btn-verde" onclick="enviarCodigo()">Resgatar</button>
+        <p id="mensagemCodigo" style="margin-top:15px; font-weight:bold;"></p>
+    </div>
+</div>
+
+<!-- 🏧 PAINEL DE ATM — SENHA: run098 -->
+<div id="atmPanel" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: linear-gradient(135deg, #2c3e50, #34495e); padding: 30px; border-radius: 16px; border: 4px solid #f1c40f; box-shadow: 0 0 30px rgba(241, 196, 15, 0.4); z-index: 9999; text-align: center; width: 320px;">
+  <h2 style="color: #f1c40f; margin-top: 0;">🏧 ATM — Corre Bloco</h2>
+  
+  <div id="atmPasswordScreen">
+    <p style="color: white;">Digite a senha para acessar:</p>
+    <input type="password" id="atmPasswordInput" placeholder="Senha" style="padding: 10px; font-size: 16px; width: 100%; margin-bottom: 15px; border-radius: 8px; border: none; text-align: center;">
+    <br>
+    <button onclick="checkAtmPassword()" style="background: #f1c40f; color: #000; padding: 10px 25px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">Entrar</button>
+    <p id="atmError" style="color: #ff6b6b; margin-top: 10px; display: none;">Senha incorreta!</p>
+  </div>
+
+  <div id="atmContentScreen" style="display: none;">
+    <p style="color: #2ecc71; font-size: 18px;">✅ Acesso liberado!</p>
+    <p style="color: #bdc3c7; font-size: 14px;">Use os comandos para enviar moedas:</p>
+    <textarea id="atmCodeArea" readonly style="width: 100%; height: 100px; margin: 10px 0; padding: 8px; border-radius: 6px; background: #1a252f; color: #2ecc71; border: none;">
+// Comandos:
+// !enviar [quantidade] [jogador]
+// Exemplo: !enviar 5000 BR12345
+    </textarea>
+    <br>
+    <button onclick="closeAtmPanel()" style="background: #e74c3c; color: white; padding: 8px 20px; border: none; border-radius: 6px; cursor: pointer;">Fechar</button>
+  </div>
+</div>
+
+<!-- Botão para abrir o ATM -->
+<button id="openAtmBtn" style="position: fixed; bottom: 20px; right: 20px; background: #f1c40f; border: none; padding: 10px 15px; border-radius: 50%; font-size: 20px; cursor: pointer; z-index: 999;">🏧</button>
+
+<script>
+// 🔐 SENHA DO ATM
+const ATM_PASSWORD = "run098";
+
+function checkAtmPassword() {
+  const input = document.getElementById('atmPasswordInput').value;
+  if (input === ATM_PASSWORD) {
+    document.getElementById('atmPasswordScreen').style.display = 'none';
+    document.getElementById('atmContentScreen').style.display = 'block';
+    document.getElementById('atmError').style.display = 'none';
+  } else {
+    document.getElementById('atmError').style.display = 'block';
+  }
+}
+
+function closeAtmPanel() {
+  document.getElementById('atmPanel').style.display = 'none';
+  document.getElementById('atmPasswordInput').value = '';
+  document.getElementById('atmPasswordScreen').style.display = 'block';
+  document.getElementById('atmContentScreen').style.display = 'none';
+}
+
+document.getElementById('openAtmBtn').addEventListener('click', function() {
+  document.getElementById('atmPanel').style.display = 'block';
+  document.getElementById('atmError').style.display = 'none';
+});
+
+// 🎁 SISTEMA DE CÓDIGOS DE SKINS
+const SKIN_CODES = {
+  "NEYMAR2026": {
+    nome: "Neymar Jr",
+    descricao: "Skin exclusiva do craque!",
+    cor: "#ff0000",
+    desbloqueada: false
+  },
+  "ENALDINHO": {
+    nome: "Enaldinho",
+    descricao: "A skin do canal! 🎮",
+    cor: "#ff6600",
+    desbloqueada: false
+  },
+  "KALAXTOP": {
+    nome: "Kalax",
+    descricao: "Skin lendária do Kalax! ⚡",
+    cor: "#9933ff",
+    desbloqueada: false
+  }
+};
+
+function carregarSkinsSalvas() {
+  const salvas = localStorage.getItem('skinsDesbloqueadas');
+  if (salvas) {
+    const lista = JSON.parse(salvas);
+    lista.forEach(codigo => {
+      if (SKIN_CODES[codigo]) {
+        SKIN_CODES[codigo].desbloqueada = true;
+      }
+    });
+  }
+}
+
+function salvarSkinDesbloqueada(codigo) {
+  const salvas = JSON.parse(localStorage.getItem('skinsDesbloqueadas') || '[]');
+  if (!salvas.includes(codigo)) {
+    salvas.push(codigo);
+    localStorage.setItem('skinsDesbloqueadas', JSON.stringify(salvas));
+  }
+}
+
+function resgatarCodigoSkin(codigoDigitado) {
+  const codigo = codigoDigitado.toUpperCase().trim();
+  
+  if (SKIN_CODES[codigo]) {
+    const skin = SKIN_CODES[codigo];
+    
+    if (skin.desbloqueada) {
+      return {
+        sucesso: false,
+        mensagem: `Você já tem a skin "${skin.nome}" desbloqueada! ✅`
+      };
+    }
+    
+    SKIN_CODES[codigo].desbloqueada = true;
+    salvarSkinDesbloqueada(codigo);
+    
+    return {
+      sucesso: true,
+      mensagem: `🎉 PARABÉNS! Você desbloqueou a skin: ${skin.nome}!\n${skin.descricao}`,
+      skin: skin
+    };
+  } else {
+    return {
+      sucesso: false,
+      mensagem: "❌ Código não encontrado. Verifique e tente novamente!"
+    };
+  }
+}
+
+function enviarCodigo() {
+  const input = document.getElementById('codigoInput').value;
+  const resultado = resgatarCodigoSkin(input);
+  const msg = document.getElementById('mensagemCodigo');
+  
+  msg.innerText = resultado.mensagem;
+  msg.style.color = resultado.sucesso ? '#2ecc71' : '#ff6b6b';
+  
+  if (resultado.sucesso) {
+    document.getElementById('codigoInput').value = '';
+  }
+}
+
+carregarSkinsSalvas();
+</script>
+
+</body>
+</html>
